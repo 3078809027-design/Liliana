@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>我的精神状态鉴定</title>
+    <style>
+        :root {
+            --primary-text: #2c3e50;
+            --accent-color: #ff6b6b;
+            --bg-gradient: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: "PingFang SC", "Microsoft Yahei", sans-serif; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            background: linear-gradient(-45deg, #ff9a9e, #fecfef, #a1c4fd, #c2e9fb);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            display: flex; justify-content: center; align-items: center;
+            min-height: 100vh; padding: 15px; color: var(--primary-text);
+        }
+
+        @keyframes gradientBG { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+
+        .container { width: 100%; max-width: 420px; position: relative; }
+
+        .page-card {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            border-radius: 24px; box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            padding: 40px 25px; text-align: center;
+        }
+
+        .hidden { display: none !important; }
+        .fade-in { animation: fadeIn 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+
+        .cover-emoji { font-size: 4.5rem; margin-bottom: 20px; animation: float 3s ease-in-out infinite; }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
+        .title { font-size: 1.5rem; font-weight: 900; margin-bottom: 15px; line-height: 1.4; color: #1e272e; }
+        .subtitle { font-size: 0.95rem; color: #808e9b; margin-bottom: 35px; }
+        
+        .btn-main {
+            background: #1e272e; color: #fff; border: none; padding: 16px 0; width: 100%;
+            font-size: 1.1rem; border-radius: 16px; cursor: pointer; font-weight: bold;
+            box-shadow: 0 8px 20px rgba(30, 39, 46, 0.3); transition: all 0.2s;
+        }
+        .btn-main:active { transform: scale(0.96); }
+
+        .progress-bar { width: 100%; height: 6px; background: #eee; border-radius: 10px; margin-bottom: 30px; overflow: hidden; }
+        .progress { height: 100%; background: #1e272e; width: 0%; transition: width 0.3s ease; }
+        .question-text { font-size: 1.15rem; font-weight: bold; margin-bottom: 25px; text-align: left; line-height: 1.5; }
+        .option-btn {
+            background: #f8f9fa; border: 2px solid transparent; width: 100%;
+            padding: 16px 20px; border-radius: 16px; font-size: 0.95rem; cursor: pointer;
+            text-align: left; margin-bottom: 12px; transition: all 0.2s; color: #2f3640; font-weight: 500;
+        }
+        .option-btn:active { background: #e8f0fe; transform: scale(0.98); }
+
+        .loading-spinner { font-size: 4rem; animation: spin 2s linear infinite; margin-bottom: 20px; display: inline-block; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+        .loading-text { font-size: 1.1rem; font-weight: bold; color: #1e272e; margin-top: 20px; }
+
+        #poster-area {
+            background: var(--bg-gradient); padding: 40px 25px 30px;
+            border-radius: 24px; text-align: center; position: relative;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15); overflow: hidden;
+        }
+        .poster-bg-circle { position: absolute; top: -50px; right: -50px; width: 150px; height: 150px; background: rgba(255,107,107,0.1); border-radius: 50%; z-index: 0; }
+        
+        .result-emoji { font-size: 5rem; margin: 10px 0; position: relative; z-index: 1; text-shadow: 0 10px 20px rgba(0,0,0,0.1); }
+        .result-header { font-size: 0.9rem; color: #7f8c8d; font-weight: bold; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 10px; position: relative; z-index: 1; }
+        .result-name { font-size: 1.8rem; font-weight: 900; color: var(--accent-color); margin-bottom: 10px; position: relative; z-index: 1; }
+        .result-tag { display: inline-block; background: #1e272e; color: #fff; padding: 6px 18px; border-radius: 20px; font-size: 0.9rem; margin-bottom: 25px; position: relative; z-index: 1; }
+        
+        .result-desc {
+            font-size: 0.95rem; text-align: left; background: rgba(255,255,255,0.7);
+            padding: 20px; border-radius: 16px; margin-bottom: 25px; line-height: 1.8;
+            color: #34495e; border: 1px dashed #bdc3c7; position: relative; z-index: 1;
+        }
+        .result-slogan { font-size: 1.1rem; font-weight: 900; color: #1e272e; font-style: italic; position: relative; z-index: 1; margin-bottom: 20px;}
+        
+        .poster-footer { display: flex; align-items: center; justify-content: space-between; margin-top: 30px; border-top: 1px solid rgba(0,0,0,0.05); padding-top: 20px; position: relative; z-index: 1; text-align: left;}
+        .footer-text { font-size: 0.75rem; color: #95a5a6; line-height: 1.5; }
+        .qr-placeholder { width: 50px; height: 50px; background: #fff; border: 1px solid #eee; border-radius: 8px; display: flex; justify-content: center; align-items: center; font-size: 0.6rem; color: #ccc;}
+
+        .action-area { margin-top: 20px; display: flex; gap: 15px; }
+        .btn-save { flex: 2; background: var(--accent-color); color: white; border: none; padding: 15px; border-radius: 16px; font-weight: bold; font-size: 1rem; cursor: pointer; }
+        .btn-retry { flex: 1; background: #fff; color: #1e272e; border: 2px solid #1e272e; padding: 15px; border-radius: 16px; font-weight: bold; font-size: 1rem; cursor: pointer; }
+
+        #toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.8); color: white; padding: 10px 20px; border-radius: 30px; font-size: 0.9rem; z-index: 999; display: none; }
+    </style>
+</head>
+<body>
+
+<div id="toast">长按图片保存或分享</div>
+
+<div class="container">
+    <div id="page-start" class="page-card fade-in">
+        <div class="cover-emoji">🤪</div>
+        <h1 class="title">测一测你的“精神状态”<br>最像哪种日常物品？</h1>
+        <p class="subtitle">当代网友必备发疯小测试<br>仅需7题，精准鉴定你的精神本体</p>
+        <!-- 按钮直接绑定事件 -->
+        <button class="btn-main" onclick="startTest()">开始精神分析</button>
+    </div>
+
+    <div id="page-question" class="page-card hidden">
+        <div class="progress-bar"><div class="progress" id="progress-bar-fill"></div></div>
+        <div class="question-text" id="question-text">加载中...</div>
+        <div id="options-container"></div>
+    </div>
+
+    <div id="page-loading" class="page-card hidden">
+        <div class="loading-spinner">⚙️</div>
+        <div class="loading-text" id="loading-text">正在扫描你的脑电波...</div>
+    </div>
+
+    <div id="page-result" class="hidden fade-in">
+        <div id="poster-area">
+            <div class="poster-bg-circle"></div>
+            <div class="result-header">我的精神本体鉴定为</div>
+            <div class="result-emoji" id="result-emoji">❓</div>
+            <div class="result-name" id="result-name">加载中</div>
+            <div class="result-tag" id="result-tag">加载中...</div>
+            <div class="result-desc" id="result-desc">加载中...</div>
+            <div class="result-slogan" id="result-slogan">加载中...</div>
+            
+            <div class="poster-footer">
+                <div class="footer-text">
+                    <strong>扫码测试你的精神状态</strong><br>万物皆有灵，唯独我发神经
+                </div>
+                <div class="qr-placeholder">二维码</div>
+            </div>
+        </div>
+
+        <div class="action-area" id="action-area">
+            <button class="btn-save" onclick="generatePoster()" id="btn-save-text">📸 生成专属海报</button>
+            <button class="btn-retry" onclick="restartTest()">重测</button>
+        </div>
+        
+        <img id="generated-image" style="display:none; width: 100%; border-radius: 24px; position: absolute; top: 0; left: 0; z-index: 10;" alt="长按保存海报">
+    </div>
+</div>
+
+<!-- 核心逻辑脚本 (放在最前面确保按钮能点) -->
+<script>
+    const questions = [
+        { text: "1. 早晨7:30，闹钟响了第三遍，你此刻脑内的真实弹幕是：", options: [ { text: "“起起起，打工魂燃烧！”", scores: [1, 3] }, { text: "“再睡5分钟，就算世界末日也要睡。”", scores: [7, 4] }, { text: "脑子里一片空白，像卡机的旧电脑。", scores: [0, 2] }, { text: "“毁灭吧，这个破班一天也上不下去了。”", scores: [6, 8] } ] },
+        { text: "2. 正在发呆时，群里突然@你：“有个急事处理一下”，第一反应：", options: [ { text: "迅速回复“收到”，然后翻了个巨大的白眼。", scores: [1, 3] }, { text: "假装没看见，默念“只要我不回，活就找不到我”。", scores: [7, 0] }, { text: "瞬间心跳加速，开始疯狂焦虑。", scores: [2, 0] }, { text: "面无表情打开文档，内心毫无波澜甚至有点想笑。", scores: [5, 8] } ] },
+        { text: "3. 周末走在街上，远远看到一个半熟不熟的同事迎面走来，你会：", options: [ { text: "迅速掏出手机，假装在回重要信息。", scores: [0, 2] }, { text: "猛地转身，走进一家根本不想进的便利店。", scores: [2, 7] }, { text: "迎难而上，扯出一个极其标准的社交假笑。", scores: [1, 3] }, { text: "眼神迷离，假装没戴眼镜/没睡醒，直接无视。", scores: [5, 4] } ] },
+        { text: "4. 如果你现在的“精神状态”有背景音，最接近哪种声音？", options: [ { text: "尖锐的防空警报声（呜————）。", scores: [6, 8] }, { text: "电视机失去信号的沙沙声（呲呲呲）。", scores: [0, 2] }, { text: "木鱼敲击声，伴随微弱的诵经声（咚……）。", scores: [5, 7] }, { text: "一群尖叫鸡在同时惨叫（啊啊啊啊！）。", scores: [3, 4] } ] },
+        { text: "5. 忙碌了一天回到家，瘫在沙发上的你，最想做的事情是：", options: [ { text: "报复性熬夜，刷着无聊的短视频直到凌晨。", scores: [0, 4] }, { text: "点一份平时舍不得吃、热量爆炸的垃圾食品。", scores: [4, 8] }, { text: "什么也不做，就静静地盯着天花板让灵魂出窍。", scores: [2, 7] }, { text: "找个朋友疯狂吐槽今天遇到的所有奇葩事。", scores: [3, 6] } ] },
+        { text: "6. 遇到一个极其不讲理的人在跟你胡搅蛮缠，你的内心：", options: [ { text: "（表面）“您说对”，（内心）“快闭嘴吧你”。", scores: [1, 5] }, { text: "已经在脑内排演了100种把对方过肩摔的动作。", scores: [6, 8] }, { text: "感到一阵虚无：“算了，我也懒得理你。”", scores: [7, 5] }, { text: "直接开启阴阳怪气模式，用魔法打败魔法。", scores: [3, 4] } ] },
+        { text: "7. 选一个词，总结你最近一个月的状态：", options: [ { text: "随时准备碎掉。", scores: [0, 1] }, { text: "缝缝补补又三年。", scores: [2, 3] }, { text: "岁月静好（装的）。", scores: [5, 1] }, { text: "间歇性踌躇满志，持续性混吃等死。", scores: [4, 7] } ] }
+    ];
+
+    const results = [
+        { icon: "🪫", name: "仅剩1%的手机", tag: "极度焦虑的电量警告者", desc: "你的精神常年处于“红血”边缘。表面上还能强撑回几句微信，其实内核快撑不住了。任何一个小意外都可能成为让你瞬间黑屏的最后一根稻草。", slogan: "“别碰我，我真的会死机”" },
+        { icon: "🪴", name: "刚买的发财树", tag: "一碰就碎的伪装脆皮", desc: "你有着极佳的伪装能力。在外人眼里枝繁叶茂、情绪稳定。但心理防御机制极度脆弱。稍微多浇点水、吹点冷风，就会在深夜里疯狂掉叶子。", slogan: "“我很好，只是风一吹就散了”" },
+        { icon: "🎧", name: "缠成团的耳机", tag: "剪不断理还乱的内耗王", desc: "你的脑子里每天有100个小人在打架。遇到事情总是习惯性想太多，把简单问题绕成死结。你试图理清生活，但往往越理越乱。", slogan: "“别试图懂我，我自己都捋不清”" },
+        { icon: "🌀", name: "高速滚筒洗衣机", tag: "晕头转向的陀螺打工人", desc: "生活节奏太快了，每天被DDL和突发事件推着走。你的精神就像在洗衣机里被疯狂翻滚甩干，实则灵魂早就被甩飞，只留下一副嗡嗡作响的空壳。", slogan: "“脑子好晕，但我还能再转两圈”" },
+        { icon: "🍜", name: "深夜的麻辣烫", tag: "充满负罪感的治愈系", desc: "典型的情绪化动物。很容易在夜深人静时感到空虚，需要高强度的刺激（熬夜、碳水）来填补内心。这是你唯一能掌控的快乐。", slogan: "“我知道我不健康，但我能让你爽”" },
+        { icon: "🍵", name: "不锈钢保温杯", tag: "荣辱不惊的恒温老油条", desc: "已经修炼到了“淡淡的”境界。包裹着坚硬外壳，画饼、甩锅打在你身上都会被弹开。内心保持恒温的死水微澜，主打一个“只要我不急，急的就是别人”。", slogan: "“看淡世俗，内心毫无波澜”" },
+        { icon: "⏰", name: "早晨七点的闹钟", tag: "充满怨气的无差别攻击者", desc: "最近脾气相当暴躁，处于“随时准备跟世界干一架”的状态。被迫营业处理烂摊子，积压了大量怨气，一旦被惹毛，就会发出穿透耳膜的尖叫。", slogan: "“我不好过，你们谁也别想安稳”" },
+        { icon: "🛋️", name: "闲置的跑步机", tag: "躺平度日的摆烂大师", desc: "曾经也有梦想，但现在完全认清了现实并选择了妥协。就像角落里的跑步机，唯一的价值就是接手各种杂活。只要能安静躺着就好。", slogan: "“别问有什么用，挂衣服挺方便”" },
+        { icon: "🫧", name: "被捏爆的泡泡纸", tag: "极具破坏欲的解压狂魔", desc: "表面看起来人畜无害，但如果有人一直按压底线，你会发出“啪”的爆裂声。最近非常需要简单的物理破坏来释放压力，捏爆泡泡纸的那一刻灵魂升华了。", slogan: "“再惹我，我就在你耳边炸开”" }
+    ];
+
+    let currentIdx = 0, scoreArr = new Array(9).fill(0);
+    const getEl = id => document.getElementById(id);
+
+    // 修复：确保这个函数能被立即调用
+    window.startTest = function() {
+        currentIdx = 0; scoreArr.fill(0);
+        getEl('page-start').classList.add('hidden');
+        getEl('page-question').classList.remove('hidden');
+        renderQuestion();
+    };
+
+    function renderQuestion() {
+        const qCard = getEl('page-question');
+        qCard.classList.remove('fade-in'); void qCard.offsetWidth; qCard.classList.add('fade-in');
+        
+        const q = questions[currentIdx];
+        getEl('question-text').innerText = q.text;
+        getEl('progress-bar-fill').style.width = `${((currentIdx + 1) / questions.length) * 100}%`;
+
+        const optBox = getEl('options-container');
+        optBox.innerHTML = '';
+        q.options.forEach((opt, idx) => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn'; btn.innerText = opt.text;
+            btn.style.animation = `fadeIn 0.3s ease ${idx * 0.05}s forwards`;
+            btn.style.opacity = '0';
+            btn.onclick = () => {
+                btn.style.background = '#e8f0fe';
+                setTimeout(() => selectOption(opt.scores), 150);
+            };
+            optBox.appendChild(btn);
+        });
+    }
+
+    function selectOption(scores) {
+        scores.forEach(i => scoreArr[i]++);
+        currentIdx++;
+        if (currentIdx < questions.length) renderQuestion();
+        else processResult();
+    }
+
+    function processResult() {
+        getEl('page-question').classList.add('hidden');
+        getEl('page-loading').classList.remove('hidden');
+        
+        const texts = ["正在提取精神碎片...", "正在匹配日常物品...", "鉴定结果生成中..."];
+        let step = 0;
+        const textInterval = setInterval(() => {
+            step++;
+            if(step < texts.length) getEl('loading-text').innerText = texts[step];
+        }, 800);
+
+        setTimeout(() => {
+            clearInterval(textInterval);
+            showResult();
+        }, 2500); 
+    }
+
+    function showResult() {
+        const maxScore = Math.max(...scoreArr);
+        const resIdx = scoreArr.indexOf(maxScore);
+        const res = results[resIdx];
+
+        getEl('result-emoji').innerText = res.icon;
+        getEl('result-name').innerText = res.name;
+        getEl('result-tag').innerText = res.tag;
+        getEl('result-desc').innerText = res.desc;
+        getEl('result-slogan').innerText = res.slogan;
+
+        getEl('page-loading').classList.add('hidden');
+        getEl('page-result').classList.remove('hidden');
+        getEl('generated-image').style.display = 'none';
+
+        // 容错处理：就算插件没加载出来，也不影响看结果
+        if (typeof confetti === 'function') {
+            triggerConfetti();
+        }
+    }
+
+    function triggerConfetti() {
+        var duration = 2000;
+        var end = Date.now() + duration;
+        (function frame() {
+            confetti({ particleCount: 4, angle: 60, spread: 55, origin: { x: 0 }, colors: ['#ff7675', '#74b9ff', '#ffeaa7'] });
+            confetti({ particleCount: 4, angle: 120, spread: 55, origin: { x: 1 }, colors: ['#ff7675', '#74b9ff', '#ffeaa7'] });
+            if (Date.now() < end) requestAnimationFrame(frame);
+        }());
+    }
+
+    window.generatePoster = function() {
+        const btnText = getEl('btn-save-text');
+        
+        // 容错处理：如果没加载出插件，给用户提示
+        if (typeof html2canvas !== 'function') {
+            btnText.innerText = '请稍后再试 (资源加载中)';
+            return;
+        }
+        
+        btnText.innerText = '正在生成...';
+        const posterArea = getEl('poster-area');
+        
+        html2canvas(posterArea, {
+            scale: 2, 
+            useCORS: true,
+            backgroundColor: null
+        }).then(canvas => {
+            const imgData = canvas.toDataURL('image/png');
+            const imgEl = getEl('generated-image');
+            imgEl.src = imgData;
+            imgEl.style.display = 'block';
+            
+            btnText.innerText = '✅ 生成成功！请长按上方海报保存';
+            btnText.style.background = '#27ae60';
+            
+            const toast = getEl('toast');
+            toast.style.display = 'block';
+            setTimeout(() => { toast.style.display = 'none'; }, 3000);
+        }).catch(err => {
+            btnText.innerText = '生成失败，请重试';
+        });
+    };
+
+    window.restartTest = function() {
+        getEl('page-result').classList.add('hidden');
+        getEl('page-start').classList.remove('hidden');
+        getEl('generated-image').style.display = 'none';
+        getEl('btn-save-text').innerText = '📸 生成专属海报';
+        getEl('btn-save-text').style.background = 'var(--accent-color)';
+    };
+</script>
+
+<!-- 外部依赖放在页面最底部，且使用国内速度最快的静态节点 -->
+<script src="https://cdn.staticfile.net/html2canvas/1.4.1/html2canvas.min.js" async></script>
+<script src="https://cdn.staticfile.net/canvas-confetti/1.6.0/confetti.browser.min.js" async></script>
+
+</body>
+</html>
